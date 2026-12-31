@@ -1,0 +1,82 @@
+controls:
+- id: ADH-53
+  title: Enable advanced auditing on domain controllers
+  domain: Monitoring and detection
+  severity: high
+  rationale: Detection depends on collecting successful and failed authentication and account management events.
+  implementation:
+  - Enable success and failure auditing for credential validation, Kerberos authentication service, and Kerberos
+    service ticket operations.
+  - Enable account management auditing, logon auditing, and directory service access auditing.
+  - Force advanced audit subcategory settings to override legacy audit categories.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Policy Configuration > Audit Policies
+    auditpol /get /category:*
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Audit: Force audit policy subcategory settings to override audit policy category settings
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/monitoring-active-directory-for-signs-of-compromise
+  - https://www.cisecurity.org/benchmark/microsoft_windows_server
+- id: ADH-54
+  title: Audit changes to sensitive directory objects
+  domain: Monitoring and detection
+  severity: high
+  rationale: Directory change events require auditing on the objects as well as the corresponding audit policy.
+  implementation:
+  - Enable Audit Directory Service Changes for success and failure.
+  - Add auditing entries for changes to AdminSDHolder, privileged groups, domain root permissions, GPOs, and certificate
+    templates.
+  - Include delegation attributes and review the resulting event volume after deployment.
+  verify: |-
+    auditpol /get /subcategory:"Directory Service Changes"
+    In Active Directory Users and Computers, enable Advanced Features and inspect each sensitive object's Properties > Security > Advanced > Auditing.
+    Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5136; StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20
+  references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-changes
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136
+- id: ADH-55
+  title: Centralize logs and monitor collection health
+  domain: Monitoring and detection
+  severity: high
+  rationale: Logs stored only on a domain controller can be lost or cleared during an incident.
+  implementation:
+  - Forward Security, Directory Service, System, and NTLM operational logs from every domain controller to a separate
+    logging system.
+  - Size local logs to survive a forwarding outage and retain central logs according to the incident response policy.
+  - Alert when a domain controller stops forwarding events or when its audit log is cleared.
+  verify: |-
+    Get-WinEvent -ListLog Security, 'Directory Service', System, 'Microsoft-Windows-NTLM/Operational' |
+      Select-Object LogName, IsEnabled, MaximumSizeInBytes, RecordCount
+    Check the central logging system for the latest event from each domain controller.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/monitoring-active-directory-for-signs-of-compromise
+- id: ADH-56
+  title: Monitor privileged access and authentication events
+  domain: Monitoring and detection
+  severity: high
+  rationale: Changes to privileged groups and unusual administrative sign-ins need timely review.
+  implementation:
+  - Deploy the alerts described in detections/event-alerts.md.
+  - Maintain an inventory of privileged account SIDs and approved administrative workstations for alert correlation.
+  - Test each alert with an approved administrative change in a test environment and record the result.
+  verify: |-
+    Review the enabled SIEM rules and their last test dates.
+    Confirm that events 4624, 4625, 4662, 4728, 4732, 4756, 4768, 4769, 4771, 4776, and 5136 arrive from each domain controller when the corresponding activity occurs.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/monitoring-active-directory-for-signs-of-compromise
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662
+- id: ADH-57
+  title: Enable certificate authority auditing
+  domain: Monitoring and detection
+  severity: high
+  rationale: CA logs show who requested and issued certificates and who changed CA configuration.
+  implementation:
+  - Enable CA auditing for certificate issuance, changes to CA configuration, changes to CA security, and key operations.
+  - Enable the Certification Services audit subcategory on CA servers.
+  - Forward CA security events to the central logging system and protect local CA logs.
+  verify: |-
+    auditpol /get /subcategory:"Certification Services"
+    In Certification Authority, open Properties > Auditing.
+    Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4886,4887,4888,4890} -MaxEvents 20
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/monitoring-active-directory-for-signs-of-compromise

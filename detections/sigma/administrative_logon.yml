@@ -1,0 +1,31 @@
+title: Active Directory administrator signs in from an unexpected device
+id: 7f2c1a10-4b71-4c1a-9b10-6a3d47000106
+status: test
+description: Detects successful logons by listed administrators from addresses outside approved administrative devices.
+author: Protector47
+date: 2026-12-31
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    TargetUserSid:
+      - DOMAIN_SID-1101
+      - DOMAIN_SID-1102
+    LogonType:
+      - 2
+      - 3
+      - 10
+  approved:
+    IpAddress:
+      - 192.0.2.10
+      - 192.0.2.11
+      - 127.0.0.1
+      - '::1'
+  condition: selection and not approved
+falsepositives:
+  - Approved console access and domain controller management
+level: high
+tags:
+  - attack.t1078.002

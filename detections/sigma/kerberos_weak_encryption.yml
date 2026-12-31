@@ -1,0 +1,24 @@
+title: Kerberos service ticket uses legacy encryption
+id: 7f2c1a10-4b71-4c1a-9b10-6a3d47000103
+status: test
+description: Detects service tickets issued with DES or RC4 encryption.
+author: Protector47
+date: 2026-12-31
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    Status: '0x0'
+    TicketEncryptionType:
+      - '0x1'
+      - '0x3'
+      - '0x17'
+      - '0x18'
+  condition: selection
+falsepositives:
+  - Documented legacy dependencies with an approved exception
+level: medium
+tags:
+  - attack.t1558.003

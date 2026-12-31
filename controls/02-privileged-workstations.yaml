@@ -1,0 +1,68 @@
+controls:
+- id: ADH-07
+  title: Use dedicated privileged access workstations
+  domain: Privileged access workstations
+  severity: high
+  rationale: Administrative credentials are exposed to the security state of the device where the administrator
+    signs in.
+  implementation:
+  - Build dedicated workstations for tier 0 administration and manage them only with tier 0 tools.
+  - Block email, general web browsing, and installation of unapproved software on those workstations.
+  - Give users standard privileges for normal work on the workstation and use separate devices or separate trusted
+    environments for other tiers.
+  verify: |-
+    Review the device inventory, application control policy, and local administrator membership.
+    Get-LocalGroupMember -SID 'S-1-5-32-544'
+    Get-AppLockerPolicy -Effective -Xml
+  references:
+  - https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-devices
+  - https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
+- id: ADH-08
+  title: Enforce logon restrictions between tiers
+  domain: Privileged access workstations
+  severity: high
+  rationale: Separate accounts do little if an administrator can still sign in from any workstation or server.
+  implementation:
+  - Deny control-plane accounts local, Remote Desktop, network, service, and batch logons to lower-tier systems,
+    except for documented service requirements.
+  - Deny lower-tier administrator groups logons to domain controllers.
+  - Apply and test deny rules in a pilot OU, and preserve a tested emergency console path.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > User Rights Assignment
+    Review Allow log on locally, Allow log on through Remote Desktop Services, and the corresponding Deny settings.
+    gpresult /scope computer /r
+  references:
+  - https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack
+- id: ADH-09
+  title: Enable credential protection on administrative devices
+  domain: Privileged access workstations
+  severity: high
+  rationale: Credentials left in memory on an administrative device increase the impact of a device compromise.
+  implementation:
+  - Enable Credential Guard on supported administrative workstations and test application compatibility.
+  - Enable LSA protection and Secure Boot, and use device encryption with managed recovery keys.
+  - Roll out changes to a pilot group before applying them to all administrative devices.
+  verify: |-
+    Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\DeviceGuard |
+      Select-Object VirtualizationBasedSecurityStatus, SecurityServicesRunning
+    SecurityServicesRunning contains 1 when Credential Guard is running.
+  references:
+  - https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/
+  - https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection
+- id: ADH-10
+  title: Limit the duration of privileged access
+  domain: Privileged access workstations
+  severity: medium
+  rationale: Permanent membership tends to outlive the task for which it was granted.
+  implementation:
+  - Grant privileged membership through an approved ticket with an end time.
+  - Use a privileged access management product or time-based group membership where the forest supports it.
+  - Review all control-plane access monthly and remove access when staff change roles.
+  verify: |-
+    Compare current privileged group members with the approved entries in the privileged access review.
+    Inspect the Privileged Access Management optional feature if your process depends on time-based membership.
+    Get-ADOptionalFeature -Filter * | Select-Object Name, EnabledScopes
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/how-to-configure-protected-accounts
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface

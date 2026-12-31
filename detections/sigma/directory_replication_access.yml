@@ -1,0 +1,26 @@
+title: Directory replication access by an unexpected account
+id: 7f2c1a10-4b71-4c1a-9b10-6a3d47000102
+status: test
+description: Detects replication access outside approved domain controllers and synchronization accounts. Replace the example exclusions.
+author: Protector47
+date: 2026-12-31
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+      - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+      - 89e95b76-444d-4c62-991a-0facbeda640c
+  approved:
+    SubjectUserSid:
+      - DOMAIN_SID-1000
+      - DOMAIN_SID-1001
+  condition: selection and not approved
+falsepositives:
+  - Approved directory synchronization and backup services
+level: high
+tags:
+  - attack.t1003.006

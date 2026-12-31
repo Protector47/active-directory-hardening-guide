@@ -1,0 +1,54 @@
+controls:
+- id: ADH-58
+  title: Back up domain controllers to protected storage
+  domain: Backup and recovery
+  severity: critical
+  rationale: A forest recovery needs a known good system state backup from before the incident.
+  implementation:
+  - Take regular system state backups of writable domain controllers in every domain, including the forest root.
+  - Keep at least one backup copy offline or otherwise isolated from domain administrator credentials.
+  - Encrypt backups and monitor failures daily.
+  verify: |-
+    wbadmin get versions
+    Review the backup system for the latest successful system state backup of each domain.
+    Confirm backup retention, encryption, and access controls in the backup console.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-steps-for-restoring-the-forest
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack
+- id: ADH-59
+  title: Maintain and exercise a forest recovery plan
+  domain: Backup and recovery
+  severity: critical
+  rationale: Directory administrators need an agreed recovery order and access to recovery materials when the domain
+    is unavailable.
+  implementation:
+  - Write a forest recovery plan covering isolation, selection of trusted backups, recovery order, DNS, trusts,
+    and krbtgt resets.
+  - Store the plan, emergency contacts, and recovery credentials where responders can reach them without Active
+    Directory.
+  - Run an isolated forest recovery exercise at least annually and after major directory changes.
+  - Keep an accompanying incident response procedure that assigns responsibility for isolating domain controllers,
+    disabling accounts, preserving logs, and resetting critical credentials.
+  - Keep clean recovery workstations and out-of-band contacts available, and run an incident tabletop exercise twice
+    a year.
+  verify: |-
+    Review the forest recovery plan and the latest exercise report.
+    Confirm that the exercise restored authentication, DNS, and replication in an isolated environment and that corrective actions are closed.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-steps-for-restoring-the-forest
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery
+- id: ADH-60
+  title: Enable the Active Directory Recycle Bin
+  domain: Backup and recovery
+  severity: medium
+  rationale: The Recycle Bin helps restore accidentally deleted directory objects with their attributes.
+  implementation:
+  - Confirm that the forest functional level supports the Recycle Bin.
+  - Enable it through an approved change, noting that enabling the feature is irreversible.
+  - Set object recovery permissions and continue taking system state backups, because the Recycle Bin does not replace
+    them.
+  verify: |-
+    Get-ADOptionalFeature -Filter 'Name -eq "Recycle Bin Feature"' |
+      Select-Object Name, EnabledScopes
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin

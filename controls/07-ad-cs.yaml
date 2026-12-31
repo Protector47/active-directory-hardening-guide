@@ -1,0 +1,84 @@
+controls:
+- id: ADH-39
+  title: Review certificate template permissions
+  domain: Certificate services
+  severity: critical
+  rationale: Certificate templates define who can request certificates and who can change issuance settings.
+  implementation:
+  - List published templates on every enterprise CA and remove publications that are no longer needed.
+  - Review Read, Enroll, Autoenroll, Write, and Full Control permissions and the owner of each template.
+  - Limit authentication certificate enrollment to intended groups, and limit template changes to tier 0 PKI administrators.
+  verify: |-
+    Open certtmpl.msc and review the Security tab of each template.
+    Compare published templates with certutil -catemplates on each CA.
+    Get-ADObject -SearchBase "CN=Certificate Templates,CN=Public Key Services,CN=Services,CN=Configuration,<forest-root-dn>" -LDAPFilter '(objectClass=pKICertificateTemplate)' |
+      Select-Object Name, DistinguishedName
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/certificate-template-concepts
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/manage-certificate-templates
+- id: ADH-40
+  title: Review subject names and extended key usages
+  domain: Certificate services
+  severity: high
+  rationale: Some templates allow the requester to supply the identity written into the certificate.
+  implementation:
+  - For every published template, record whether the subject comes from Active Directory or from the request.
+  - Check application policies and extended key usages, including templates without usage restrictions.
+  - For authentication templates, supply subject information from Active Directory unless a documented approval
+    process requires otherwise.
+  verify: |-
+    In certtmpl.msc, review the Subject Name and Extensions tabs.
+    Read pKIExtendedKeyUsage, msPKI-Certificate-Application-Policy, and msPKI-Certificate-Name-Flag.
+    The msPKI-Certificate-Name-Flag bit 1 means that the enrollee supplies the subject.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/certificate-template-concepts
+  - https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/certificates
+- id: ADH-41
+  title: Check CA policy module flags
+  domain: Certificate services
+  severity: critical
+  rationale: CA policy module flags affect which attributes the CA accepts when issuing a certificate.
+  implementation:
+  - Read the EditFlags value for each enterprise CA policy module.
+  - Confirm that EDITF_ATTRIBUTESUBJECTALTNAME2, hexadecimal 0x40000, is not set unless the PKI owner has a documented
+    requirement and compensating approval controls.
+  - Record other nondefault flags and compare them with the approved CA build.
+  verify: |-
+    certutil -config "<ca-host>\<ca-name>" -getreg policy\EditFlags
+    Review the returned value against 0x40000. This command only reads the setting.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil
+  - https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/certificates
+- id: ADH-42
+  title: Require approval for sensitive certificate issuance
+  domain: Certificate services
+  severity: high
+  rationale: Certificates used for administrative authentication or enrollment agents need tighter issuance controls.
+  implementation:
+  - Enable CA certificate manager approval for sensitive templates.
+  - Use authorized signatures as an additional requirement where the enrollment process supports them.
+  - Restrict who can approve requests, separate requester and approver duties, and review pending requests regularly.
+  verify: |-
+    In certtmpl.msc, open the template Properties > Issuance Requirements.
+    Read msPKI-Enrollment-Flag and msPKI-RA-Signature.
+    Enrollment flag bit 2 indicates CA certificate manager approval.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/certificate-template-concepts
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/manage-certificate-templates
+- id: ADH-43
+  title: Separate certificate authority administration
+  domain: Certificate services
+  severity: high
+  rationale: An enterprise CA is part of the control plane because its certificates can be used for domain authentication.
+  implementation:
+  - Assign CA administrator, certificate manager, and backup roles to named groups with separate responsibilities.
+  - Review membership of Cert Publishers and local administrators on each CA server.
+  - Run enterprise CAs on dedicated patched servers, keep root CA keys offline where the design uses an offline
+    root, and back up CA keys and databases to protected storage.
+  verify: |-
+    Open Certification Authority, right-click the CA, and select Properties > Security.
+    On the CA, review local Administrators and the Cert Publishers domain group.
+    Get-ADGroupMember -Identity "<domain-sid>-517" -Recursive
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface

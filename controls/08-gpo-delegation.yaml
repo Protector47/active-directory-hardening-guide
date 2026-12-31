@@ -1,0 +1,78 @@
+controls:
+- id: ADH-44
+  title: Restrict Group Policy editing and linking
+  domain: Group Policy and directory delegation
+  severity: critical
+  rationale: A GPO linked to an OU can change settings and run scripts on every computer in scope.
+  implementation:
+  - Allow only tier 0 administrators to edit or link GPOs affecting domain controllers and other control-plane systems.
+  - Use separate GPO administration groups for servers and user endpoints.
+  - Review Group Policy Creator Owners membership and permissions on both the directory object and SYSVOL.
+  verify: Get-GPO -All | ForEach-Object { Get-GPPermission -Guid $_.Id -All }
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview
+- id: ADH-45
+  title: Review GPO contents and remove unused policies
+  domain: Group Policy and directory delegation
+  severity: medium
+  rationale: Old policies and scripts remain active if their links are forgotten.
+  implementation:
+  - Review startup, shutdown, logon, and logoff scripts and Group Policy Preferences.
+  - Remove stored credentials from preferences and rotate any credential that was previously stored there.
+  - Back up GPOs before cleanup, then remove unused links and unlinked policies after confirming their owners.
+  verify: |-
+    Get-GPO -All | Select-Object DisplayName, GpoStatus, ModificationTime
+    Get-GPOReport -All -ReportType Xml -Path '<review-output-path>'
+    Review links in Group Policy Management Console. Protect exported reports because they can contain sensitive settings.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-backup-restore
+- id: ADH-46
+  title: Limit domain join permissions
+  domain: Group Policy and directory delegation
+  severity: medium
+  rationale: The default domain setting allows ordinary users to join a limited number of computers.
+  implementation:
+  - Set ms-DS-MachineAccountQuota to 0 after creating a delegated process for joining computers.
+  - Delegate computer creation to the deployment team on a specific OU.
+  - Review ownership and permissions of newly created computer objects.
+  verify: |-
+    Get-ADObject -Identity (Get-ADDomain).DistinguishedName -Properties 'ms-DS-MachineAccountQuota' |
+      Select-Object 'ms-DS-MachineAccountQuota'
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface
+  - https://learn.microsoft.com/en-us/powershell/module/activedirectory/
+- id: ADH-47
+  title: Review domain and forest trusts
+  domain: Group Policy and directory delegation
+  severity: high
+  rationale: Trusts extend authentication relationships and need periodic review by both owners.
+  implementation:
+  - Remove trusts that are no longer used and document the owner of each remaining trust.
+  - Keep SID filtering enabled for external and forest trusts unless a reviewed dependency requires a different
+    setting.
+  - Use selective authentication where forest trust access should be limited to specific servers.
+  verify: |-
+    Get-ADTrust -Filter * -Properties SIDFilteringQuarantined, SIDFilteringForestAware, SelectiveAuthentication |
+      Select-Object Name, Direction, TrustType, IntraForest, SIDFilteringQuarantined, SIDFilteringForestAware, SelectiveAuthentication
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netdom-trust
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface
+- id: ADH-48
+  title: Disable stale accounts and secure built-in accounts
+  domain: Group Policy and directory delegation
+  severity: medium
+  rationale: Unused accounts retain access without an active owner monitoring them.
+  implementation:
+  - Review users and computers that have not signed in for 90 days, allowing for accounts on leave and systems used
+    infrequently.
+  - Disable stale accounts first and delete them only after the retention period.
+  - Keep the Guest account disabled and monitor use of the built-in Administrator account.
+  verify: |-
+    Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
+      Where-Object Enabled | Select-Object SamAccountName, LastLogonDate
+    Get-ADUser -Identity "<domain-sid>-501" | Select-Object SamAccountName, Enabled
+  references:
+  - https://learn.microsoft.com/en-us/powershell/module/activedirectory/
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface

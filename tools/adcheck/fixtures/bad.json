@@ -1,0 +1,678 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-12-31T05:00:00Z",
+  "domain": {
+    "name": "example.test",
+    "sid": "S-1-5-21-100-200-300",
+    "functionalLevel": 5,
+    "forestFunctionalLevel": 5,
+    "isForestRoot": true,
+    "machineAccountQuota": 10
+  },
+  "principals": [
+    {
+      "name": "adm-alice",
+      "sid": "S-1-5-21-100-200-300-1101",
+      "distinguishedName": "CN=adm-alice,DC=example,DC=test",
+      "type": "user",
+      "enabled": true,
+      "userAccountControl": 512,
+      "adminCount": true,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 513,
+      "servicePrincipalNames": [],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "adm-bob",
+      "sid": "S-1-5-21-100-200-300-1102",
+      "distinguishedName": "CN=adm-bob,DC=example,DC=test",
+      "type": "user",
+      "enabled": true,
+      "userAccountControl": 1049088,
+      "adminCount": true,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 513,
+      "servicePrincipalNames": [],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "alice",
+      "sid": "S-1-5-21-100-200-300-1201",
+      "distinguishedName": "CN=alice,DC=example,DC=test",
+      "type": "user",
+      "enabled": true,
+      "userAccountControl": 512,
+      "adminCount": false,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 513,
+      "servicePrincipalNames": [],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "Guest",
+      "sid": "S-1-5-21-100-200-300-501",
+      "distinguishedName": "CN=Guest,DC=example,DC=test",
+      "type": "user",
+      "enabled": true,
+      "userAccountControl": 512,
+      "adminCount": false,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 513,
+      "servicePrincipalNames": [],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "krbtgt",
+      "sid": "S-1-5-21-100-200-300-502",
+      "distinguishedName": "CN=krbtgt,DC=example,DC=test",
+      "type": "user",
+      "enabled": false,
+      "userAccountControl": 514,
+      "adminCount": true,
+      "passwordLastSet": "2025-08-18T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 513,
+      "servicePrincipalNames": [
+        "krbtgt/example.test"
+      ],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "DC01$",
+      "sid": "S-1-5-21-100-200-300-1000",
+      "distinguishedName": "CN=DC01$,DC=example,DC=test",
+      "type": "computer",
+      "enabled": true,
+      "userAccountControl": 655360,
+      "adminCount": false,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 516,
+      "servicePrincipalNames": [],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": true,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "DC02$",
+      "sid": "S-1-5-21-100-200-300-1001",
+      "distinguishedName": "CN=DC02$,DC=example,DC=test",
+      "type": "computer",
+      "enabled": true,
+      "userAccountControl": 655360,
+      "adminCount": false,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 516,
+      "servicePrincipalNames": [],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": true,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "WS01$",
+      "sid": "S-1-5-21-100-200-300-1300",
+      "distinguishedName": "CN=WS01$,DC=example,DC=test",
+      "type": "computer",
+      "enabled": true,
+      "userAccountControl": 4096,
+      "adminCount": false,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 515,
+      "servicePrincipalNames": [],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": "2027-01-10T05:00:00Z"
+    },
+    {
+      "name": "gmsa-web$",
+      "sid": "S-1-5-21-100-200-300-1400",
+      "distinguishedName": "CN=gmsa-web$,DC=example,DC=test",
+      "type": "managedServiceAccount",
+      "enabled": true,
+      "userAccountControl": 4096,
+      "adminCount": false,
+      "passwordLastSet": "2026-12-01T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-12-29T05:00:00Z",
+      "primaryGroupId": 515,
+      "servicePrincipalNames": [
+        "HTTP/web.example.test"
+      ],
+      "encryptionTypes": 24,
+      "delegatedTo": [],
+      "resourceDelegation": [],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    },
+    {
+      "name": "svc-legacy",
+      "sid": "S-1-5-21-100-200-300-1500",
+      "distinguishedName": "CN=svc-legacy,DC=example,DC=test",
+      "type": "user",
+      "enabled": true,
+      "userAccountControl": 23659168,
+      "adminCount": true,
+      "passwordLastSet": "2025-11-26T05:00:00Z",
+      "created": "2025-11-26T05:00:00Z",
+      "lastLogon": "2026-06-14T05:00:00Z",
+      "primaryGroupId": 513,
+      "servicePrincipalNames": [
+        "HTTP/legacy.example.test"
+      ],
+      "encryptionTypes": 4,
+      "delegatedTo": [
+        "CIFS/files.example.test"
+      ],
+      "resourceDelegation": [
+        "S-1-5-21-100-200-300-513"
+      ],
+      "isDomainController": false,
+      "lapsExpiration": null,
+      "legacyLapsExpiration": null
+    }
+  ],
+  "groups": {
+    "domainAdmins": {
+      "applicable": true,
+      "count": 2,
+      "members": [
+        {
+          "name": "adm-alice",
+          "sid": "S-1-5-21-100-200-300-1101",
+          "type": "user"
+        },
+        {
+          "name": "adm-bob",
+          "sid": "S-1-5-21-100-200-300-1102",
+          "type": "user"
+        }
+      ]
+    },
+    "enterpriseAdmins": {
+      "applicable": true,
+      "count": 1,
+      "members": [
+        {
+          "name": "adm-alice",
+          "sid": "S-1-5-21-100-200-300-1101",
+          "type": "user"
+        }
+      ]
+    },
+    "schemaAdmins": {
+      "applicable": true,
+      "count": 1,
+      "members": [
+        {
+          "name": "adm-bob",
+          "sid": "S-1-5-21-100-200-300-1102",
+          "type": "user"
+        }
+      ]
+    },
+    "protectedUsers": {
+      "applicable": true,
+      "count": 0,
+      "members": []
+    },
+    "certPublishers": {
+      "applicable": true,
+      "count": 1,
+      "members": [
+        {
+          "name": "svc-legacy",
+          "sid": "S-1-5-21-100-200-300-1500",
+          "type": "user"
+        }
+      ]
+    },
+    "administrators": {
+      "applicable": true,
+      "count": 2,
+      "members": [
+        {
+          "name": "adm-alice",
+          "sid": "S-1-5-21-100-200-300-1101",
+          "type": "user"
+        },
+        {
+          "name": "adm-bob",
+          "sid": "S-1-5-21-100-200-300-1102",
+          "type": "user"
+        }
+      ]
+    },
+    "accountOperators": {
+      "applicable": true,
+      "count": 0,
+      "members": []
+    },
+    "serverOperators": {
+      "applicable": true,
+      "count": 0,
+      "members": []
+    },
+    "printOperators": {
+      "applicable": true,
+      "count": 0,
+      "members": []
+    },
+    "backupOperators": {
+      "applicable": true,
+      "count": 1,
+      "members": [
+        {
+          "name": "svc-legacy",
+          "sid": "S-1-5-21-100-200-300-1500",
+          "type": "user"
+        }
+      ]
+    },
+    "preWindows2000": {
+      "applicable": true,
+      "count": 1,
+      "members": [
+        {
+          "name": "Authenticated Users",
+          "sid": "S-1-5-11",
+          "type": "group"
+        }
+      ]
+    },
+    "dnsAdmins": {
+      "applicable": true,
+      "count": 0,
+      "members": []
+    },
+    "groupPolicyCreators": {
+      "applicable": true,
+      "count": 1,
+      "members": [
+        {
+          "name": "alice",
+          "sid": "S-1-5-21-100-200-300-1201",
+          "type": "user"
+        }
+      ]
+    }
+  },
+  "passwordPolicy": {
+    "minLength": 8,
+    "historyCount": 5,
+    "complexityEnabled": false,
+    "reversibleEncryption": true,
+    "lockoutThreshold": 0,
+    "lockoutMinutes": 15,
+    "observationMinutes": 15
+  },
+  "fineGrainedPolicies": [],
+  "resultantAdminPolicies": [
+    {
+      "sid": "S-1-5-21-100-200-300-1101",
+      "policy": null,
+      "minLength": null,
+      "reversibleEncryption": null
+    },
+    {
+      "sid": "S-1-5-21-100-200-300-1102",
+      "policy": null,
+      "minLength": null,
+      "reversibleEncryption": null
+    }
+  ],
+  "permissions": {
+    "adminSDHolder": {
+      "owner": "S-1-5-21-100-200-300-512",
+      "entries": [
+        {
+          "sid": "S-1-5-21-100-200-300-512",
+          "type": "Allow",
+          "rights": 983551,
+          "objectType": "00000000-0000-0000-0000-000000000000",
+          "inherited": false
+        },
+        {
+          "sid": "S-1-5-18",
+          "type": "Allow",
+          "rights": 983551,
+          "objectType": "00000000-0000-0000-0000-000000000000",
+          "inherited": false
+        },
+        {
+          "sid": "S-1-5-11",
+          "type": "Allow",
+          "rights": 131220,
+          "objectType": "00000000-0000-0000-0000-000000000000",
+          "inherited": false
+        },
+        {
+          "sid": "S-1-5-21-100-200-300-513",
+          "type": "Allow",
+          "rights": 32,
+          "objectType": "00000000-0000-0000-0000-000000000000",
+          "inherited": false
+        }
+      ]
+    },
+    "domainRoot": {
+      "owner": "S-1-5-21-100-200-300-512",
+      "entries": [
+        {
+          "sid": "S-1-5-21-100-200-300-512",
+          "type": "Allow",
+          "rights": 983551,
+          "objectType": "00000000-0000-0000-0000-000000000000",
+          "inherited": false
+        },
+        {
+          "sid": "S-1-5-18",
+          "type": "Allow",
+          "rights": 983551,
+          "objectType": "00000000-0000-0000-0000-000000000000",
+          "inherited": false
+        },
+        {
+          "sid": "S-1-5-11",
+          "type": "Allow",
+          "rights": 131220,
+          "objectType": "00000000-0000-0000-0000-000000000000",
+          "inherited": false
+        },
+        {
+          "sid": "S-1-5-21-100-200-300-516",
+          "type": "Allow",
+          "rights": 256,
+          "objectType": "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+          "inherited": false
+        },
+        {
+          "sid": "S-1-5-21-100-200-300-1500",
+          "type": "Allow",
+          "rights": 256,
+          "objectType": "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2",
+          "inherited": false
+        }
+      ]
+    }
+  },
+  "groupPolicies": [
+    {
+      "name": "Default Domain Controllers Policy",
+      "distinguishedName": "CN=Default,CN=Policies,CN=System,DC=example,DC=test",
+      "controlPlane": true,
+      "acl": {
+        "owner": "S-1-5-21-100-200-300-512",
+        "entries": [
+          {
+            "sid": "S-1-5-21-100-200-300-512",
+            "type": "Allow",
+            "rights": 983551,
+            "objectType": "00000000-0000-0000-0000-000000000000",
+            "inherited": false
+          },
+          {
+            "sid": "S-1-5-18",
+            "type": "Allow",
+            "rights": 983551,
+            "objectType": "00000000-0000-0000-0000-000000000000",
+            "inherited": false
+          },
+          {
+            "sid": "S-1-5-11",
+            "type": "Allow",
+            "rights": 131220,
+            "objectType": "00000000-0000-0000-0000-000000000000",
+            "inherited": false
+          },
+          {
+            "sid": "S-1-5-21-100-200-300-513",
+            "type": "Allow",
+            "rights": 268435456,
+            "objectType": "00000000-0000-0000-0000-000000000000",
+            "inherited": false
+          }
+        ]
+      }
+    }
+  ],
+  "trusts": [
+    {
+      "name": "partner.example.test",
+      "intraForest": false,
+      "sidFiltering": false,
+      "selectiveAuthentication": true
+    }
+  ],
+  "recycleBinEnabled": false,
+  "replicationFailures": [
+    {
+      "server": "dc01.example.test",
+      "partner": "dc02.example.test",
+      "failures": 3
+    }
+  ],
+  "domainControllers": [
+    {
+      "name": "dc01.example.test",
+      "operatingSystem": "Windows Server 2012 R2",
+      "isReadOnly": false,
+      "configuration": {
+        "registryReadable": true,
+        "settings": {
+          "supportedEncTypes": 31,
+          "defaultDomainSupportedEncTypes": 4,
+          "lmCompatibilityLevel": 2,
+          "noLMHash": 0,
+          "ntlmAudit": 0,
+          "ntlmRestrict": 0,
+          "ldapServerIntegrity": 1,
+          "ldapChannelBinding": 0,
+          "dsrmLogonBehavior": 2,
+          "llmnr": 1,
+          "restrictAnonymous": 1,
+          "restrictAnonymousSAM": 0,
+          "everyoneIncludesAnonymous": 1,
+          "advancedAuditOverride": 0
+        },
+        "spooler": {
+          "state": "Running",
+          "startMode": "Auto"
+        },
+        "smbServerSigning": false,
+        "smb1Enabled": true,
+        "smbClientSigning": false,
+        "latestHotfix": "2026-09-02T05:00:00Z",
+        "installedFeatures": [
+          "DNS Server",
+          "Web Server (IIS)"
+        ],
+        "firewall": {
+          "Domain": true,
+          "Private": false,
+          "Public": false
+        },
+        "netbiosOptions": [
+          0
+        ],
+        "audit": {
+          "credentialValidation": "none",
+          "kerberosServiceTickets": "none",
+          "kerberosAuthentication": "none",
+          "directoryAccess": "none",
+          "directoryChanges": "none",
+          "userManagement": "none",
+          "groupManagement": "none",
+          "logon": "none"
+        },
+        "securityLogBytes": 20971520
+      }
+    },
+    {
+      "name": "dc02.example.test",
+      "operatingSystem": "Windows Server 2012 R2",
+      "isReadOnly": false,
+      "configuration": {
+        "registryReadable": true,
+        "settings": {
+          "supportedEncTypes": 31,
+          "defaultDomainSupportedEncTypes": 4,
+          "lmCompatibilityLevel": 2,
+          "noLMHash": 0,
+          "ntlmAudit": 0,
+          "ntlmRestrict": 0,
+          "ldapServerIntegrity": 1,
+          "ldapChannelBinding": 0,
+          "dsrmLogonBehavior": 2,
+          "llmnr": 1,
+          "restrictAnonymous": 1,
+          "restrictAnonymousSAM": 0,
+          "everyoneIncludesAnonymous": 1,
+          "advancedAuditOverride": 0
+        },
+        "spooler": {
+          "state": "Running",
+          "startMode": "Auto"
+        },
+        "smbServerSigning": false,
+        "smb1Enabled": true,
+        "smbClientSigning": false,
+        "latestHotfix": "2026-09-02T05:00:00Z",
+        "installedFeatures": [
+          "DNS Server",
+          "Web Server (IIS)"
+        ],
+        "firewall": {
+          "Domain": true,
+          "Private": false,
+          "Public": false
+        },
+        "netbiosOptions": [
+          0
+        ],
+        "audit": {
+          "credentialValidation": "none",
+          "kerberosServiceTickets": "none",
+          "kerberosAuthentication": "none",
+          "directoryAccess": "none",
+          "directoryChanges": "none",
+          "userManagement": "none",
+          "groupManagement": "none",
+          "logon": "none"
+        },
+        "securityLogBytes": 20971520
+      }
+    }
+  ],
+  "certificateServices": {
+    "authorities": [
+      {
+        "name": "Example-CA",
+        "host": "ca.example.test",
+        "policyReadable": true,
+        "editFlags": 262144
+      }
+    ],
+    "templates": [
+      {
+        "name": "AdministratorAccess",
+        "subjectFlags": 1,
+        "enrollmentFlags": 0,
+        "requiredSignatures": 0,
+        "extendedKeyUsage": [
+          "1.3.6.1.5.5.7.3.2"
+        ],
+        "acl": {
+          "owner": "S-1-5-21-100-200-300-512",
+          "entries": [
+            {
+              "sid": "S-1-5-21-100-200-300-512",
+              "type": "Allow",
+              "rights": 983551,
+              "objectType": "00000000-0000-0000-0000-000000000000",
+              "inherited": false
+            },
+            {
+              "sid": "S-1-5-18",
+              "type": "Allow",
+              "rights": 983551,
+              "objectType": "00000000-0000-0000-0000-000000000000",
+              "inherited": false
+            },
+            {
+              "sid": "S-1-5-11",
+              "type": "Allow",
+              "rights": 131220,
+              "objectType": "00000000-0000-0000-0000-000000000000",
+              "inherited": false
+            },
+            {
+              "sid": "S-1-5-11",
+              "type": "Allow",
+              "rights": 256,
+              "objectType": "0e10c968-78fb-11d2-90d4-00c04f79dc55",
+              "inherited": false
+            },
+            {
+              "sid": "S-1-5-21-100-200-300-513",
+              "type": "Allow",
+              "rights": 268435456,
+              "objectType": "00000000-0000-0000-0000-000000000000",
+              "inherited": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "errors": []
+}

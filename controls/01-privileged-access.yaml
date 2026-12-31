@@ -1,0 +1,109 @@
+controls:
+- id: ADH-01
+  title: Limit top-level administrative groups
+  domain: Tiered administration and privileged groups
+  severity: critical
+  rationale: Members of Domain Admins, Enterprise Admins, and Schema Admins can change the directory or the forest.
+  implementation:
+  - Keep at least two named administrative accounts, and no more than five members, in Domain Admins as a local
+    baseline.
+  - Add accounts to Enterprise Admins and Schema Admins only for an approved change, then remove them.
+  - Identify groups by SID because their names differ on localized installations.
+  verify: |-
+    Get-ADGroupMember -Identity "<domain-sid>-512" -Recursive | Select-Object SamAccountName, objectClass, SID
+    Repeat for RIDs 519 and 518 in the forest root domain.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory
+  - https://cyber.gouv.fr/publications/recommandations-pour-ladministration-securisee-des-si-reposant-sur-ad
+- id: ADH-02
+  title: Review other privileged groups
+  domain: Tiered administration and privileged groups
+  severity: high
+  rationale: Administrators, Account Operators, Server Operators, Backup Operators, DnsAdmins, and similar groups
+    can control directory servers or directory objects.
+  implementation:
+  - Review every group that has administrative rights over domain controllers, including custom groups with delegated
+    control.
+  - Remove nested groups that no longer have an owner, and check primary group membership as well as the member
+    attribute.
+  - Delegate routine help desk tasks to narrowly scoped groups on specific OUs.
+  verify: |-
+    Get-ADGroupMember -Identity 'S-1-5-32-544' -Recursive
+    Get-ADUser -LDAPFilter '(primaryGroupID=512)' -Properties primaryGroupID
+    Review the same permissions for RIDs 548 through 551 and for built-in operator groups.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface
+- id: ADH-03
+  title: Place human administrators in Protected Users
+  domain: Tiered administration and privileged groups
+  severity: high
+  rationale: The Protected Users group restricts weaker authentication methods and limits credential caching.
+  implementation:
+  - Pilot membership with one administrator and confirm that administrative tools use AES Kerberos.
+  - Add human tier 0 users after the pilot. Do not add computers or service accounts.
+  - Keep a monitored emergency access procedure for cases where membership blocks administration.
+  verify: |-
+    Get-ADGroupMember -Identity "<domain-sid>-525"
+    Confirm that each human administrator is listed and that the domain functional level supports the domain controller protections.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/how-to-configure-protected-accounts
+- id: ADH-04
+  title: Review AdminSDHolder and adminCount
+  domain: Tiered administration and privileged groups
+  severity: high
+  rationale: The AdminSDHolder object supplies the permissions that SDProp copies to protected accounts. The adminCount
+    attribute can remain set after an account loses its privileges.
+  implementation:
+  - Save the current AdminSDHolder ACL as a baseline and compare it during each monthly review.
+  - Remove write permissions that do not belong to tier 0 administrators, using an approved change.
+  - For former administrators with adminCount=1, confirm that no privileged membership remains before restoring
+    inheritance through a reviewed change.
+  verify: |-
+    $domain = (Get-ADDomain).DistinguishedName
+    (Get-Acl -Path "AD:\CN=AdminSDHolder,CN=System,$domain").Access | Select-Object IdentityReference, ActiveDirectoryRights, AccessControlType, ObjectType
+    Get-ADObject -LDAPFilter '(adminCount=1)' -Properties adminCount, distinguishedName
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/how-to-configure-protected-accounts
+  - https://learn.microsoft.com/en-us/windows/win32/adschema/a-admincount
+- id: ADH-05
+  title: Restrict directory replication permissions
+  domain: Tiered administration and privileged groups
+  severity: critical
+  rationale: Accounts with directory replication rights can read sensitive directory data, so treat those rights
+    as tier 0 access.
+  implementation:
+  - Review the domain root ACL for Replicating Directory Changes, Replicating Directory Changes All, Replicating
+    Directory Changes In Filtered Set, and broad control permissions.
+  - Allow these rights only to domain controllers and approved synchronization or recovery services.
+  - Review inherited entries and permissions on parent objects when checking effective access.
+  verify: |-
+    $domain = (Get-ADDomain).DistinguishedName
+    (Get-Acl -Path "AD:\$domain").Access | Where-Object {
+      $_.ObjectType -in @('1131f6aa-9c07-11d1-f79f-00c04fc2dcd2','1131f6ad-9c07-11d1-f79f-00c04fc2dcd2','89e95b76-444d-4c62-991a-0facbeda640c') -or
+      ($_.ActiveDirectoryRights -band [System.DirectoryServices.ActiveDirectoryRights]::GenericAll)
+    } | Select-Object IdentityReference, ActiveDirectoryRights, AccessControlType, ObjectType, IsInherited
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/monitoring-active-directory-for-signs-of-compromise
+- id: ADH-06
+  title: Separate administrative accounts by tier
+  domain: Tiered administration and privileged groups
+  severity: critical
+  rationale: Using one account for email, server administration, and directory administration lets a problem on
+    a lower-tier system affect the whole domain.
+  implementation:
+  - Give each administrator a standard account and separate administrative accounts for user endpoints, servers,
+    and the control plane.
+  - Put domain controllers, enterprise certificate authorities, directory synchronization servers, and systems that
+    manage them in the control plane.
+  - Remove administrative accounts from local administrator assignments on lower-tier devices and prevent daily-use
+    accounts from holding domain privileges.
+  verify: |-
+    In Active Directory Users and Computers, review the tier-specific OUs and the members of each administrative group.
+    Compare the inventory with effective logon restrictions in the GPOs linked to those OUs.
+  references:
+  - https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
+  - https://cyber.gouv.fr/publications/recommandations-pour-ladministration-securisee-des-si-reposant-sur-ad

@@ -1,0 +1,102 @@
+controls:
+- id: ADH-33
+  title: Patch domain controllers and retire unsupported systems
+  domain: Domain controller hardening
+  severity: critical
+  rationale: Domain controllers process authentication for the domain and need current security updates.
+  implementation:
+  - Keep every domain controller on a Windows Server release that receives security updates.
+  - Install monthly security updates in a staged order, leaving at least one healthy domain controller available.
+  - Check replication before and after each maintenance window.
+  verify: |-
+    Get-ADDomainController -Filter * | Select-Object HostName, OperatingSystem, OperatingSystemVersion
+    Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID, InstalledOn
+    Confirm cumulative update compliance in the patch management system as well.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels
+- id: ADH-34
+  title: Keep browsing and unrelated software off domain controllers
+  domain: Domain controller hardening
+  severity: high
+  rationale: Email, web browsing, and extra server roles add risk to systems that hold the directory database.
+  implementation:
+  - Do not allow domain administrators to read email or browse the internet from domain controllers.
+  - Remove roles and software that are not required for directory services, DNS, time, or approved security agents.
+  - Use firewall and proxy rules to restrict outbound connections to approved management and update services.
+  verify: |-
+    Get-WindowsFeature | Where-Object Installed | Select-Object Name, DisplayName
+    Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, DefaultOutboundAction
+    Review outbound firewall rules against the approved domain controller connection list.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack
+  - https://cyber.gouv.fr/publications/recommandations-pour-ladministration-securisee-des-si-reposant-sur-ad
+- id: ADH-35
+  title: Disable Print Spooler on domain controllers
+  domain: Domain controller hardening
+  severity: high
+  rationale: Domain controllers do not need to provide printing services.
+  implementation:
+  - First confirm that no application depends on printing through a domain controller.
+  - Set Print Spooler startup type to Disabled through a GPO linked to the Domain Controllers OU.
+  - Host any required print service on a separate member server.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > System Services > Print Spooler
+    Get-CimInstance -ComputerName '<dc>' -ClassName Win32_Service -Filter "Name='Spooler'" |
+      Select-Object State, StartMode
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack
+  - https://www.cisecurity.org/benchmark/microsoft_windows_server
+- id: ADH-36
+  title: Restrict network and interactive access to domain controllers
+  domain: Domain controller hardening
+  severity: high
+  rationale: Management access to domain controllers should come only from approved administrative systems.
+  implementation:
+  - Keep Windows Firewall enabled for all profiles on domain controllers.
+  - Allow WinRM, Remote Desktop, and other management connections only from the corresponding privileged access
+    workstations and management servers.
+  - Protect physical access and treat hypervisors hosting domain controllers as control-plane systems.
+  verify: |-
+    Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction
+    Get-NetFirewallRule -Enabled True -Direction Inbound | Select-Object DisplayName, Action, Profile
+    Review the remote address filters of each allowed management rule.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack
+  - https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
+- id: ADH-37
+  title: Manage Directory Services Restore Mode passwords
+  domain: Domain controller hardening
+  severity: high
+  rationale: The DSRM password provides local recovery access to a domain controller.
+  implementation:
+  - Store a unique DSRM password for each domain controller or rotate them through an approved recovery process.
+  - Use Windows LAPS management of the DSRM account where supported, or maintain a documented manual synchronization
+    schedule.
+  - Keep DSRMAdminLogonBehavior at 0 or 1 and do not allow normal use of DSRM credentials during regular operation.
+  - Record the last rotation and review access to stored recovery passwords.
+  verify: |-
+    Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' -Name DSRMAdminLogonBehavior -ErrorAction SilentlyContinue
+    Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS' -ErrorAction SilentlyContinue |
+      Select-Object ADBackupDSRMPassword, BackupDirectory
+    Compare the result with the restricted DSRM rotation record.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory
+  - https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings
+- id: ADH-38
+  title: Check replication health and time synchronization
+  domain: Domain controller hardening
+  severity: medium
+  rationale: Replication failures delay security changes, and clock differences cause Kerberos authentication failures.
+  implementation:
+  - Run at least two writable domain controllers per domain and monitor replication between them.
+  - Synchronize the forest root PDC emulator to an approved time source and keep other domain members on the domain
+    hierarchy.
+  - Resolve replication errors before rotating krbtgt or changing authentication enforcement.
+  verify: |-
+    repadmin /replsummary
+    dcdiag /test:replications /test:advertising /test:fsmocheck /q
+    w32tm /query /status
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack

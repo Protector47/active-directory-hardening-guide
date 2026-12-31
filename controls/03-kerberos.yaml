@@ -1,0 +1,170 @@
+controls:
+- id: ADH-11
+  title: Allow only AES encryption for Kerberos
+  domain: Kerberos and service accounts
+  severity: high
+  rationale: DES and RC4 are older Kerberos encryption types. Remaining dependencies should be found before enforcement.
+  implementation:
+  - Review events 4768 and 4769 and the Kerberos-Key-Distribution-Center operational log for legacy encryption.
+  - Confirm that accounts have AES keys, resetting passwords through the normal process where older accounts lack
+    them.
+  - After testing, set the Kerberos encryption policy to AES128 and AES256 and set DefaultDomainSupportedEncTypes
+    to 24 on domain controllers.
+  - Check trusts and third-party applications before enforcing the change across the forest.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Network security: Configure encryption types allowed for Kerberos
+    Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters' |
+      Select-Object SupportedEncTypes, DefaultDomainSupportedEncTypes
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos
+- id: ADH-12
+  title: Remove weak encryption settings from accounts
+  domain: Kerberos and service accounts
+  severity: high
+  rationale: An account-level setting can preserve older encryption even when most of the domain uses AES.
+  implementation:
+  - Clear Use only Kerberos DES encryption types for this account after confirming the replacement configuration.
+  - Set supported accounts to AES128 and AES256, using a value of 24 for msDS-SupportedEncryptionTypes.
+  - Review accounts with no explicit value together with domain defaults and authentication logs.
+  verify: |-
+    Get-ADObject -LDAPFilter '(|(userAccountControl:1.2.840.113556.1.4.803:=2097152)(msDS-SupportedEncryptionTypes=*))' -Properties userAccountControl, msDS-SupportedEncryptionTypes |
+      Select-Object Name, userAccountControl, 'msDS-SupportedEncryptionTypes'
+    Mask 7 identifies DES and RC4 bits.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos
+  - https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol
+- id: ADH-13
+  title: Rotate the krbtgt password on a schedule
+  domain: Kerberos and service accounts
+  severity: critical
+  rationale: The krbtgt account signs and encrypts Kerberos ticket-granting tickets. Its password needs a planned
+    rotation and a recovery procedure.
+  implementation:
+  - Rotate krbtgt at least every 180 days as a local policy, and include rotation in the forest recovery plan.
+  - Perform two separate resets, waiting for replication health between them and allowing dependent clients to renew
+    tickets.
+  - During an incident, follow the forest recovery procedure and record both resets in a change record.
+  verify: |-
+    Get-ADUser -Identity krbtgt -Properties pwdLastSet, PasswordLastSet | Select-Object SamAccountName, PasswordLastSet
+    repadmin /replsummary
+    Also review krbtgt accounts associated with read-only domain controllers.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password
+- id: ADH-14
+  title: Review service principal names on user accounts
+  domain: Kerberos and service accounts
+  severity: high
+  rationale: User accounts with service principal names depend on the strength and rotation of the service password.
+  implementation:
+  - Keep an inventory of every user account with an SPN, including its owner and the service that uses it.
+  - Remove obsolete SPNs after confirming with the service owner.
+  - For services that cannot use managed accounts, use unique randomly generated passwords of at least 25 characters
+    and store them in an approved vault.
+  - Remove unnecessary privileged group membership from these accounts.
+  verify: |-
+    Get-ADUser -LDAPFilter '(&(servicePrincipalName=*)(!(sAMAccountName=krbtgt)))' -Properties servicePrincipalName, PasswordLastSet, adminCount |
+      Select-Object SamAccountName, Enabled, servicePrincipalName, PasswordLastSet, adminCount
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/group-managed-service-accounts-overview
+- id: ADH-15
+  title: Move supported services to group managed service accounts
+  domain: Kerberos and service accounts
+  severity: medium
+  rationale: Windows rotates gMSA passwords automatically and limits retrieval to authorized hosts.
+  implementation:
+  - Check that a KDS root key exists and that the application supports gMSA.
+  - Use a separate gMSA for each service and authorize only the hosts that run it.
+  - Disable and later remove the old user account after the service has run successfully with the gMSA.
+  verify: |-
+    Get-ADServiceAccount -Filter * -Properties PrincipalsAllowedToRetrieveManagedPassword, PasswordLastSet |
+      Select-Object Name, ObjectClass, Enabled, PrincipalsAllowedToRetrieveManagedPassword, PasswordLastSet
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/group-managed-service-accounts-overview
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts
+- id: ADH-16
+  title: Remove unconstrained delegation outside domain controllers
+  domain: Kerberos and service accounts
+  severity: critical
+  rationale: A server trusted for unconstrained delegation receives Kerberos tickets on behalf of users.
+  implementation:
+  - Inventory users, computers, and managed service accounts with TrustedForDelegation enabled.
+  - Replace unconstrained delegation with a design that does not need delegation, or with constrained delegation
+    limited to required services.
+  - Treat domain controller service accounts separately because normal domain controllers use this flag.
+  verify: |-
+    Get-ADObject -LDAPFilter '(userAccountControl:1.2.840.113556.1.4.803:=524288)' -Properties userAccountControl |
+      Select-Object Name, ObjectClass, DistinguishedName
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview
+  - https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol
+- id: ADH-17
+  title: Review constrained delegation
+  domain: Kerberos and service accounts
+  severity: high
+  rationale: Constrained delegation defines which services an account can access for users. Protocol transition
+    broadens how that access can start.
+  implementation:
+  - Record the owner, purpose, and target services for every constrained delegation entry.
+  - Remove entries whose applications have been retired.
+  - Avoid protocol transition unless the application owner documents why it is required, and do not approve delegation
+    to control-plane services from lower tiers.
+  verify: |-
+    Get-ADObject -LDAPFilter '(|(msDS-AllowedToDelegateTo=*)(userAccountControl:1.2.840.113556.1.4.803:=16777216))' -Properties msDS-AllowedToDelegateTo, userAccountControl |
+      Select-Object Name, ObjectClass, 'msDS-AllowedToDelegateTo', userAccountControl
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview
+- id: ADH-18
+  title: Review resource-based constrained delegation
+  domain: Kerberos and service accounts
+  severity: high
+  rationale: Resource-based constrained delegation is stored on the resource that accepts delegated access.
+  implementation:
+  - Inventory msDS-AllowedToActOnBehalfOfOtherIdentity on users, computers, and managed service accounts.
+  - Decode each security descriptor and compare its principals with an approved application record.
+  - Review who can change this attribute, especially on domain controllers and other control-plane objects.
+  verify: |-
+    Get-ADObject -LDAPFilter '(msDS-AllowedToActOnBehalfOfOtherIdentity=*)' -Properties msDS-AllowedToActOnBehalfOfOtherIdentity |
+      ForEach-Object {
+        [pscustomobject]@{
+          Name = $_.Name
+          Permissions = (New-Object System.Security.AccessControl.RawSecurityDescriptor(0, $_.'msDS-AllowedToActOnBehalfOfOtherIdentity')).DiscretionaryAcl
+        }
+      }
+  references:
+  - https://learn.microsoft.com/en-us/previous-versions/troubleshoot/windows-server/troubleshoot-kerberos-rbcd-issues
+  - https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview
+- id: ADH-19
+  title: Require Kerberos preauthentication
+  domain: Kerberos and service accounts
+  severity: high
+  rationale: Disabling Kerberos preauthentication removes a check that the domain controller normally performs before
+    issuing an initial ticket.
+  implementation:
+  - Find all accounts with Do not require Kerberos preauthentication enabled.
+  - Replace or update applications that depend on this setting and enable preauthentication.
+  - Require approval from the directory owner for any temporary exception.
+  verify: |-
+    Get-ADUser -LDAPFilter '(userAccountControl:1.2.840.113556.1.4.803:=4194304)' |
+      Select-Object SamAccountName, Enabled
+  references:
+  - https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768
+- id: ADH-20
+  title: Mark privileged users as sensitive and unable to delegate
+  domain: Kerberos and service accounts
+  severity: high
+  rationale: Administrative accounts should not be delegated to application servers.
+  implementation:
+  - Enable Account is sensitive and cannot be delegated for human administrators.
+  - Test the change with administrative tools before wider rollout.
+  - Use Protected Users as an additional control for compatible human accounts.
+  verify: |-
+    $admins = Get-ADGroupMember -Identity "<domain-sid>-512" -Recursive
+    $admins | Where-Object objectClass -eq 'user' | ForEach-Object {
+      Get-ADUser -Identity $_.SID -Properties AccountNotDelegated | Select-Object SamAccountName, AccountNotDelegated
+    }
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/how-to-configure-protected-accounts
+  - https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol

@@ -1,0 +1,302 @@
+{
+  "ADH-01": {
+    "title": "Limit top-level administrative groups",
+    "domain": "Tiered administration and privileged groups",
+    "severity": "critical"
+  },
+  "ADH-02": {
+    "title": "Review other privileged groups",
+    "domain": "Tiered administration and privileged groups",
+    "severity": "high"
+  },
+  "ADH-03": {
+    "title": "Place human administrators in Protected Users",
+    "domain": "Tiered administration and privileged groups",
+    "severity": "high"
+  },
+  "ADH-04": {
+    "title": "Review AdminSDHolder and adminCount",
+    "domain": "Tiered administration and privileged groups",
+    "severity": "high"
+  },
+  "ADH-05": {
+    "title": "Restrict directory replication permissions",
+    "domain": "Tiered administration and privileged groups",
+    "severity": "critical"
+  },
+  "ADH-06": {
+    "title": "Separate administrative accounts by tier",
+    "domain": "Tiered administration and privileged groups",
+    "severity": "critical"
+  },
+  "ADH-07": {
+    "title": "Use dedicated privileged access workstations",
+    "domain": "Privileged access workstations",
+    "severity": "high"
+  },
+  "ADH-08": {
+    "title": "Enforce logon restrictions between tiers",
+    "domain": "Privileged access workstations",
+    "severity": "high"
+  },
+  "ADH-09": {
+    "title": "Enable credential protection on administrative devices",
+    "domain": "Privileged access workstations",
+    "severity": "high"
+  },
+  "ADH-10": {
+    "title": "Limit the duration of privileged access",
+    "domain": "Privileged access workstations",
+    "severity": "medium"
+  },
+  "ADH-11": {
+    "title": "Allow only AES encryption for Kerberos",
+    "domain": "Kerberos and service accounts",
+    "severity": "high"
+  },
+  "ADH-12": {
+    "title": "Remove weak encryption settings from accounts",
+    "domain": "Kerberos and service accounts",
+    "severity": "high"
+  },
+  "ADH-13": {
+    "title": "Rotate the krbtgt password on a schedule",
+    "domain": "Kerberos and service accounts",
+    "severity": "critical"
+  },
+  "ADH-14": {
+    "title": "Review service principal names on user accounts",
+    "domain": "Kerberos and service accounts",
+    "severity": "high"
+  },
+  "ADH-15": {
+    "title": "Move supported services to group managed service accounts",
+    "domain": "Kerberos and service accounts",
+    "severity": "medium"
+  },
+  "ADH-16": {
+    "title": "Remove unconstrained delegation outside domain controllers",
+    "domain": "Kerberos and service accounts",
+    "severity": "critical"
+  },
+  "ADH-17": {
+    "title": "Review constrained delegation",
+    "domain": "Kerberos and service accounts",
+    "severity": "high"
+  },
+  "ADH-18": {
+    "title": "Review resource-based constrained delegation",
+    "domain": "Kerberos and service accounts",
+    "severity": "high"
+  },
+  "ADH-19": {
+    "title": "Require Kerberos preauthentication",
+    "domain": "Kerberos and service accounts",
+    "severity": "high"
+  },
+  "ADH-20": {
+    "title": "Mark privileged users as sensitive and unable to delegate",
+    "domain": "Kerberos and service accounts",
+    "severity": "high"
+  },
+  "ADH-21": {
+    "title": "Require NTLMv2 for remaining NTLM authentication",
+    "domain": "Authentication and transport",
+    "severity": "high"
+  },
+  "ADH-22": {
+    "title": "Audit NTLM authentication",
+    "domain": "Authentication and transport",
+    "severity": "medium"
+  },
+  "ADH-23": {
+    "title": "Restrict NTLM after dependency migration",
+    "domain": "Authentication and transport",
+    "severity": "high"
+  },
+  "ADH-24": {
+    "title": "Require LDAP signing",
+    "domain": "Authentication and transport",
+    "severity": "high"
+  },
+  "ADH-25": {
+    "title": "Enforce LDAP channel binding",
+    "domain": "Authentication and transport",
+    "severity": "high"
+  },
+  "ADH-26": {
+    "title": "Require SMB signing",
+    "domain": "Authentication and transport",
+    "severity": "high"
+  },
+  "ADH-27": {
+    "title": "Deploy Windows LAPS to domain computers",
+    "domain": "Passwords and Windows LAPS",
+    "severity": "critical"
+  },
+  "ADH-28": {
+    "title": "Restrict access to LAPS passwords",
+    "domain": "Passwords and Windows LAPS",
+    "severity": "high"
+  },
+  "ADH-29": {
+    "title": "Set the default domain password policy",
+    "domain": "Passwords and Windows LAPS",
+    "severity": "high"
+  },
+  "ADH-30": {
+    "title": "Apply fine-grained password policies",
+    "domain": "Passwords and Windows LAPS",
+    "severity": "high"
+  },
+  "ADH-31": {
+    "title": "Disable weak account password settings",
+    "domain": "Passwords and Windows LAPS",
+    "severity": "high"
+  },
+  "ADH-32": {
+    "title": "Configure account lockout and recovery",
+    "domain": "Passwords and Windows LAPS",
+    "severity": "medium"
+  },
+  "ADH-33": {
+    "title": "Patch domain controllers and retire unsupported systems",
+    "domain": "Domain controller hardening",
+    "severity": "critical"
+  },
+  "ADH-34": {
+    "title": "Keep browsing and unrelated software off domain controllers",
+    "domain": "Domain controller hardening",
+    "severity": "high"
+  },
+  "ADH-35": {
+    "title": "Disable Print Spooler on domain controllers",
+    "domain": "Domain controller hardening",
+    "severity": "high"
+  },
+  "ADH-36": {
+    "title": "Restrict network and interactive access to domain controllers",
+    "domain": "Domain controller hardening",
+    "severity": "high"
+  },
+  "ADH-37": {
+    "title": "Manage Directory Services Restore Mode passwords",
+    "domain": "Domain controller hardening",
+    "severity": "high"
+  },
+  "ADH-38": {
+    "title": "Check replication health and time synchronization",
+    "domain": "Domain controller hardening",
+    "severity": "medium"
+  },
+  "ADH-39": {
+    "title": "Review certificate template permissions",
+    "domain": "Certificate services",
+    "severity": "critical"
+  },
+  "ADH-40": {
+    "title": "Review subject names and extended key usages",
+    "domain": "Certificate services",
+    "severity": "high"
+  },
+  "ADH-41": {
+    "title": "Check CA policy module flags",
+    "domain": "Certificate services",
+    "severity": "critical"
+  },
+  "ADH-42": {
+    "title": "Require approval for sensitive certificate issuance",
+    "domain": "Certificate services",
+    "severity": "high"
+  },
+  "ADH-43": {
+    "title": "Separate certificate authority administration",
+    "domain": "Certificate services",
+    "severity": "high"
+  },
+  "ADH-44": {
+    "title": "Restrict Group Policy editing and linking",
+    "domain": "Group Policy and directory delegation",
+    "severity": "critical"
+  },
+  "ADH-45": {
+    "title": "Review GPO contents and remove unused policies",
+    "domain": "Group Policy and directory delegation",
+    "severity": "medium"
+  },
+  "ADH-46": {
+    "title": "Limit domain join permissions",
+    "domain": "Group Policy and directory delegation",
+    "severity": "medium"
+  },
+  "ADH-47": {
+    "title": "Review domain and forest trusts",
+    "domain": "Group Policy and directory delegation",
+    "severity": "high"
+  },
+  "ADH-48": {
+    "title": "Disable stale accounts and secure built-in accounts",
+    "domain": "Group Policy and directory delegation",
+    "severity": "medium"
+  },
+  "ADH-49": {
+    "title": "Disable SMBv1",
+    "domain": "Legacy protocols and directory versions",
+    "severity": "critical"
+  },
+  "ADH-50": {
+    "title": "Disable legacy multicast name resolution",
+    "domain": "Legacy protocols and directory versions",
+    "severity": "medium"
+  },
+  "ADH-51": {
+    "title": "Restrict anonymous access",
+    "domain": "Legacy protocols and directory versions",
+    "severity": "medium"
+  },
+  "ADH-52": {
+    "title": "Use supported domain and forest functional levels",
+    "domain": "Legacy protocols and directory versions",
+    "severity": "medium"
+  },
+  "ADH-53": {
+    "title": "Enable advanced auditing on domain controllers",
+    "domain": "Monitoring and detection",
+    "severity": "high"
+  },
+  "ADH-54": {
+    "title": "Audit changes to sensitive directory objects",
+    "domain": "Monitoring and detection",
+    "severity": "high"
+  },
+  "ADH-55": {
+    "title": "Centralize logs and monitor collection health",
+    "domain": "Monitoring and detection",
+    "severity": "high"
+  },
+  "ADH-56": {
+    "title": "Monitor privileged access and authentication events",
+    "domain": "Monitoring and detection",
+    "severity": "high"
+  },
+  "ADH-57": {
+    "title": "Enable certificate authority auditing",
+    "domain": "Monitoring and detection",
+    "severity": "high"
+  },
+  "ADH-58": {
+    "title": "Back up domain controllers to protected storage",
+    "domain": "Backup and recovery",
+    "severity": "critical"
+  },
+  "ADH-59": {
+    "title": "Maintain and exercise a forest recovery plan",
+    "domain": "Backup and recovery",
+    "severity": "critical"
+  },
+  "ADH-60": {
+    "title": "Enable the Active Directory Recycle Bin",
+    "domain": "Backup and recovery",
+    "severity": "medium"
+  }
+}

@@ -1,0 +1,22 @@
+title: Active Directory delegation setting changed
+id: 7f2c1a10-4b71-4c1a-9b10-6a3d47000104
+status: test
+description: Detects changes to directory attributes controlling Kerberos delegation.
+author: Protector47
+date: 2026-12-31
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5136
+    AttributeLDAPDisplayName:
+      - msDS-AllowedToDelegateTo
+      - msDS-AllowedToActOnBehalfOfOtherIdentity
+      - userAccountControl
+  condition: selection
+falsepositives:
+  - Approved account and application configuration changes
+level: medium
+tags:
+  - attack.t1098

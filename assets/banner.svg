@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Active Directory Hardening Guide - Protector47">
+  <title>Active Directory Hardening Guide - Protector47</title>
+  <rect width="1200" height="300" fill="#0b1630"/>
+  <rect y="288" width="1200" height="12" fill="#c92f39"/>
+  <g transform="translate(44 22) scale(1)">
+    <path d="M128 38v48M64 126V86h128v40" fill="none" stroke="#e5484d" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="91" y="28" width="74" height="43" rx="7" fill="#f8fafc"/>
+    <rect x="31" y="119" width="66" height="48" rx="7" fill="#f8fafc"/>
+    <rect x="159" y="119" width="66" height="48" rx="7" fill="#f8fafc"/>
+    <path d="M128 112l39 16v32c0 25-18 43-39 55-21-12-39-30-39-55v-32z" fill="#c92f39" stroke="#0b1630" stroke-width="7"/>
+    <path d="M110 160l13 13 25-28" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="330" y="137" fill="#f8fafc" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="700">Active Directory Hardening Guide</text>
+  <text x="332" y="190" fill="#f07177" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28">Protector47</text>
+</svg>

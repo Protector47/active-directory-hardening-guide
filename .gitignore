@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Local directory snapshots and reports
+exports/
+reports/
+ad-snapshot*.json
+*.sarif
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+*.pfx

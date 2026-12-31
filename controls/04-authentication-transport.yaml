@@ -1,0 +1,96 @@
+controls:
+- id: ADH-21
+  title: Require NTLMv2 for remaining NTLM authentication
+  domain: Authentication and transport
+  severity: high
+  rationale: LM and NTLMv1 are obsolete authentication protocols.
+  implementation:
+  - Set LAN Manager authentication level to Send NTLMv2 response only. Refuse LM & NTLM.
+  - Enable the policy that prevents storing a LAN Manager hash at the next password change.
+  - Require NTLMv2 session security for NTLM clients and servers.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Network security: LAN Manager authentication level
+    Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' | Select-Object LmCompatibilityLevel, NoLMHash
+  references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-lan-manager-authentication-level
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-do-not-store-lan-manager-hash-value-on-next-password-change
+- id: ADH-22
+  title: Audit NTLM authentication
+  domain: Authentication and transport
+  severity: medium
+  rationale: Turning off NTLM without an inventory can interrupt applications that still depend on it.
+  implementation:
+  - Enable auditing for NTLM authentication in the domain on every domain controller.
+  - Enable incoming NTLM auditing on servers and outgoing NTLM auditing on clients.
+  - Collect the Microsoft-Windows-NTLM/Operational log and event 4776 for at least one complete business cycle.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Network security: Restrict NTLM: Audit NTLM authentication in this domain
+    Get-WinEvent -LogName 'Microsoft-Windows-NTLM/Operational' -MaxEvents 100 |
+      Select-Object TimeCreated, Id, Message
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/security/kerberos/ntlm-overview
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-restrict-ntlm-audit-ntlm-authentication-in-this-domain
+- id: ADH-23
+  title: Restrict NTLM after dependency migration
+  domain: Authentication and transport
+  severity: high
+  rationale: Each remaining NTLM dependency needs an owner and a removal date.
+  implementation:
+  - Move applications to Kerberos by correcting service names, DNS usage, and service principal names.
+  - Restrict NTLM first on privileged access workstations, then on pilot servers and domain controllers.
+  - Keep a short list of approved exceptions and expand restrictions until domain controllers deny all remaining
+    unapproved NTLM pass-through authentication.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Network security: Restrict NTLM: NTLM authentication in this domain
+    Review the effective setting, the server exception list, and recent NTLM operational events.
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/security/kerberos/ntlm-overview
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-restrict-ntlm-ntlm-authentication-in-this-domain
+- id: ADH-24
+  title: Require LDAP signing
+  domain: Authentication and transport
+  severity: high
+  rationale: Unsigned LDAP traffic does not provide integrity protection for directory requests.
+  implementation:
+  - Review Directory Service events 2886, 2887, and 2889 to identify clients using unsigned binds or simple binds
+    without TLS.
+  - Move those clients to signed LDAP or LDAPS with certificate validation.
+  - Set domain controllers to require LDAP signing and set clients to negotiate signing.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Domain controller: LDAP server signing requirements
+    Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters' | Select-Object LDAPServerIntegrity
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing
+  - https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy
+- id: ADH-25
+  title: Enforce LDAP channel binding
+  domain: Authentication and transport
+  severity: high
+  rationale: LDAP channel binding ties authentication to the protected connection on which it occurs.
+  implementation:
+  - Inventory applications that use LDAPS and confirm that their libraries support channel binding tokens.
+  - Use the supported-clients setting while resolving compatibility issues, then select Always.
+  - Install current updates on all domain controllers and verify the effective policy on each one.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Domain controller: LDAP server channel binding token requirements
+    Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters' | Select-Object LdapEnforceChannelBinding
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing
+- id: ADH-26
+  title: Require SMB signing
+  domain: Authentication and transport
+  severity: high
+  rationale: SMB signing lets both ends of a connection verify message integrity.
+  implementation:
+  - Require signing for both the Microsoft network server and Microsoft network client roles on domain controllers.
+  - Extend the same requirement to administrative workstations and member servers after testing compatibility with
+    storage appliances.
+  - Replace devices that cannot support signed SMB.
+  verify: |-
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Microsoft network server: Digitally sign communications (always)
+    GPO: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Microsoft network client: Digitally sign communications (always)
+    Get-SmbServerConfiguration | Select-Object RequireSecuritySignature
+    Get-SmbClientConfiguration | Select-Object RequireSecuritySignature
+  references:
+  - https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing

@@ -1,0 +1,30 @@
+title: Addition to Active Directory privileged groups
+id: 7f2c1a10-4b71-4c1a-9b10-6a3d47000101
+status: test
+description: Detects additions to common Active Directory privileged groups. Replace DOMAIN_SID with the local domain SID.
+author: Protector47
+date: 2026-12-31
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 4728
+      - 4732
+      - 4756
+    TargetSid:
+      - DOMAIN_SID-512
+      - DOMAIN_SID-518
+      - DOMAIN_SID-519
+      - S-1-5-32-544
+      - S-1-5-32-548
+      - S-1-5-32-549
+      - S-1-5-32-550
+      - S-1-5-32-551
+  condition: selection
+falsepositives:
+  - Approved administrative changes recorded in a change ticket
+level: high
+tags:
+  - attack.t1098
